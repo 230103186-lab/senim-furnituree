@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel – Senim Furniture</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="../index.html" class="nav-logo">Senim</a>
+  <div class="nav-actions" style="margin-left:auto">
+    <a href="../index.html" class="btn btn-outline" style="padding:8px 20px;font-size:.8rem">← Back to Site</a>
+  </div>
+</nav>
+
+<div class="admin-layout">
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <span>Admin Panel</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="sidebar-link active" onclick="showTab('products')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        Products
+      </button>
+      <button class="sidebar-link" onclick="showTab('messages')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Messages
+      </button>
+      <button class="sidebar-link" onclick="showTab('categories')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Categories
+      </button>
+    </nav>
+    <div style="position:absolute;bottom:20px;left:12px;right:12px">
+      <div style="padding:16px;background:rgba(255,255,255,.1);border-radius:var(--radius);font-size:.78rem;color:rgba(255,255,255,.6)">
+        <p style="font-weight:500;color:white;margin-bottom:4px">Admin Mode</p>
+        <p>Senim Furniture v1.0</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="admin-main">
+
+    <!-- PRODUCTS TAB -->
+    <div id="tab-products">
+      <div class="admin-header">
+        <h1 class="admin-title">Products</h1>
+        <button class="btn btn-primary" onclick="openModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Product
+        </button>
+      </div>
+
+      <!-- Dashboard Cards -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:32px">
+        <div style="background:var(--white);padding:20px;border-radius:var(--radius-lg);border-left:3px solid var(--green)">
+          <div style="font-size:.72rem;color:var(--gray);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Total Products</div>
+          <div style="font-family:var(--font-display);font-size:2rem;font-weight:300;color:var(--green)" id="stat-total">—</div>
+        </div>
+        <div style="background:var(--white);padding:20px;border-radius:var(--radius-lg);border-left:3px solid var(--warm-tan)">
+          <div style="font-size:.72rem;color:var(--gray);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">In Stock</div>
+          <div style="font-family:var(--font-display);font-size:2rem;font-weight:300;color:var(--warm-brown)" id="stat-instock">—</div>
+        </div>
+        <div style="background:var(--white);padding:20px;border-radius:var(--radius-lg);border-left:3px solid #fc8181">
+          <div style="font-size:.72rem;color:var(--gray);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Out of Stock</div>
+          <div style="font-family:var(--font-display);font-size:2rem;font-weight:300;color:#e53e3e" id="stat-outofstock">—</div>
+        </div>
+        <div style="background:var(--white);padding:20px;border-radius:var(--radius-lg);border-left:3px solid #63b3ed">
+          <div style="font-size:.72rem;color:var(--gray);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Categories</div>
+          <div style="font-family:var(--font-display);font-size:2rem;font-weight:300;color:#2b6cb0" id="stat-cats">—</div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="search-filter-bar" style="margin-bottom:20px">
+        <div class="search-input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" class="search-input" id="adminSearch" placeholder="Search products..." oninput="filterAdminProducts()">
+        </div>
+        <select class="filter-select" id="adminCatFilter" onchange="filterAdminProducts()">
+          <option value="">All Categories</option>
+          <option>Sofas</option><option>Armchairs</option><option>Chairs</option>
+          <option>Tables</option><option>Curtains</option><option>Pillows</option>
+        </select>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body">
+            <tr><td colspan="6" style="text-align:center;padding:40px">
+              <div class="spinner" style="margin:0 auto"></div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MESSAGES TAB -->
+    <div id="tab-messages" hidden>
+      <div class="admin-header">
+        <h1 class="admin-title">Contact Messages</h1>
+        <button class="btn btn-outline" onclick="loadMessages()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23,4 23,11 16,11"/><polyline points="1,20 1,13 8,13"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 11M1 13l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Refresh
+        </button>
+      </div>
+      <div id="messages-list"></div>
+    </div>
+
+    <!-- CATEGORIES TAB -->
+    <div id="tab-categories" hidden>
+      <div class="admin-header">
+        <h1 class="admin-title">Categories</h1>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px" id="cats-grid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL: Add/Edit Product -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modal-title">Add Product</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <input type="hidden" id="editId">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Product Name *</label>
+        <input type="text" class="form-control" id="p-name" placeholder="e.g. Brown Sofa">
+      </div>
+      <div class="form-group">
+        <label>Category *</label>
+        <select class="form-control" id="p-category">
+          <option value="">Select category</option>
+          <option>Sofas</option><option>Armchairs</option><option>Chairs</option>
+          <option>Tables</option><option>Curtains</option><option>Pillows</option><option>Accessories</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <textarea class="form-control" id="p-description" style="min-height:90px" placeholder="Describe the product..."></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Price (₸) *</label>
+        <input type="number" class="form-control" id="p-price" placeholder="e.g. 299000" min="0">
+      </div>
+      <div class="form-group">
+        <label>Stock Quantity *</label>
+        <input type="number" class="form-control" id="p-stock" placeholder="e.g. 10" min="0">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Color</label>
+        <input type="text" class="form-control" id="p-color" placeholder="e.g. Brown, Green">
+      </div>
+      <div class="form-group">
+        <label>Material</label>
+        <input type="text" class="form-control" id="p-material" placeholder="e.g. Leather, Velvet">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Image URL</label>
+      <input type="text" class="form-control" id="p-imageUrl" placeholder="https://...">
+    </div>
+
+    <div style="display:flex;gap:12px;margin-top:24px">
+      <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="saveProduct()">
+        Save Product
+      </button>
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h2 class="modal-title">Delete Product</h2>
+      <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+    </div>
+    <p style="color:var(--gray);margin-bottom:24px">Are you sure you want to delete <strong id="delete-name"></strong>? This action cannot be undone.</p>
+    <div style="display:flex;gap:12px">
+      <button class="btn" style="flex:1;justify-content:center;background:#e53e3e;color:white" onclick="confirmDelete()">Delete</button>
+      <button class="btn btn-ghost" onclick="closeDeleteModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="../js/main.js"></script>
+<script>
+  let adminProducts = [];
+  let deleteTargetId = null;
+
+  // TAB SWITCHING
+  function showTab(tab) {
+    ['products','messages','categories'].forEach(t => {
+      document.getElementById(`tab-${t}`).hidden = t !== tab;
+    });
+    document.querySelectorAll('.sidebar-link').forEach((l,i) => {
+      l.classList.toggle('active', ['products','messages','categories'][i] === tab);
+    });
+    if (tab === 'messages') loadMessages();
+    if (tab === 'categories') loadCategories();
+  }
+
+  // LOAD PRODUCTS
+  async function loadAdminProducts() {
+    adminProducts = await loadProducts() || SAMPLE_PRODUCTS;
+    renderAdminTable(adminProducts);
+    updateStats(adminProducts);
+  }
+
+  function updateStats(products) {
+    document.getElementById('stat-total').textContent = products.length;
+    document.getElementById('stat-instock').textContent = products.filter(p => p.stock > 0).length;
+    document.getElementById('stat-outofstock').textContent = products.filter(p => p.stock === 0).length;
+    const cats = new Set(products.map(p => p.category));
+    document.getElementById('stat-cats').textContent = cats.size;
+  }
+
+  function filterAdminProducts() {
+    const search = document.getElementById('adminSearch').value.toLowerCase();
+    const cat = document.getElementById('adminCatFilter').value;
+    const filtered = adminProducts.filter(p => {
+      const matchSearch = !search || p.name.toLowerCase().includes(search);
+      const matchCat = !cat || p.category === cat;
+      return matchSearch && matchCat;
+    });
+    renderAdminTable(filtered);
+  }
+
+  function renderAdminTable(products) {
+    const tbody = document.getElementById('admin-table-body');
+    if (products.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--gray)">No products found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = products.map(p => `
+      <tr>
+        <td><img src="${p.imageUrl || ''}" alt="${p.name}" onerror="this.style.display='none'"></td>
+        <td>
+          <strong style="font-size:.95rem">${p.name}</strong>
+          ${p.color ? `<br><span style="font-size:.75rem;color:var(--gray)">${p.color} · ${p.material||''}</span>` : ''}
+        </td>
+        <td><span class="tag tag-green">${p.category}</span></td>
+        <td style="font-family:var(--font-display);font-weight:600;color:var(--green)">${formatPrice(p.price)}</td>
+        <td>
+          <span style="color:${p.stock > 5 ? 'var(--green)' : p.stock > 0 ? 'var(--warm-brown)' : '#e53e3e'};font-weight:600">
+            ${p.stock}
+          </span>
+        </td>
+        <td>
+          <div class="table-actions">
+            <button class="icon-btn edit-btn" onclick="editProduct(${p.id})" title="Edit">✎</button>
+            <button class="icon-btn delete-btn" onclick="showDeleteModal(${p.id}, '${p.name.replace(/'/g,"\\'")}')">🗑</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // MODAL
+  function openModal(product = null) {
+    const modal = document.getElementById('productModal');
+    document.getElementById('modal-title').textContent = product ? 'Edit Product' : 'Add Product';
+    document.getElementById('editId').value = product ? product.id : '';
+    document.getElementById('p-name').value = product?.name || '';
+    document.getElementById('p-category').value = product?.category || '';
+    document.getElementById('p-description').value = product?.description || '';
+    document.getElementById('p-price').value = product?.price || '';
+    document.getElementById('p-stock').value = product?.stock ?? '';
+    document.getElementById('p-color').value = product?.color || '';
+    document.getElementById('p-material').value = product?.material || '';
+    document.getElementById('p-imageUrl').value = product?.imageUrl || '';
+    modal.classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('productModal').classList.remove('open');
+  }
+
+  function editProduct(id) {
+    const product = adminProducts.find(p => p.id === id);
+    if (product) openModal(product);
+  }
+
+  async function saveProduct() {
+    const id = document.getElementById('editId').value;
+    const name = document.getElementById('p-name').value.trim();
+    const category = document.getElementById('p-category').value;
+    const price = parseFloat(document.getElementById('p-price').value);
+    const stock = parseInt(document.getElementById('p-stock').value);
+
+    if (!name || !category || !price || isNaN(stock)) {
+      Toast.show('Please fill in all required fields.', 'error');
+      return;
+    }
+
+    const payload = {
+      name,
+      category,
+      description: document.getElementById('p-description').value,
+      price,
+      stock,
+      color: document.getElementById('p-color').value,
+      material: document.getElementById('p-material').value,
+      imageUrl: document.getElementById('p-imageUrl').value,
+    };
+
+    let result;
+    if (id) {
+      result = await API.put(`/products/${id}`, payload);
+    } else {
+      result = await API.post('/products', payload);
+    }
+
+    // Demo mode fallback
+    if (!result) {
+      if (id) {
+        const idx = adminProducts.findIndex(p => p.id === parseInt(id));
+        if (idx !== -1) adminProducts[idx] = { ...adminProducts[idx], ...payload };
+        Toast.show('Product updated (demo mode)', 'success');
+      } else {
+        const newId = Math.max(...adminProducts.map(p => p.id)) + 1;
+        adminProducts.unshift({ id: newId, ...payload });
+        Toast.show('Product added (demo mode)', 'success');
+      }
+      renderAdminTable(adminProducts);
+      updateStats(adminProducts);
+    } else {
+      Toast.show(id ? 'Product updated!' : 'Product added!', 'success');
+      await loadAdminProducts();
+    }
+
+    closeModal();
+  }
+
+  function showDeleteModal(id, name) {
+    deleteTargetId = id;
+    document.getElementById('delete-name').textContent = name;
+    document.getElementById('deleteModal').classList.add('open');
+  }
+
+  function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.remove('open');
+    deleteTargetId = null;
+  }
+
+  async function confirmDelete() {
+    if (!deleteTargetId) return;
+    const result = await API.delete(`/products/${deleteTargetId}`);
+    // Demo mode
+    adminProducts = adminProducts.filter(p => p.id !== deleteTargetId);
+    renderAdminTable(adminProducts);
+    updateStats(adminProducts);
+    Toast.show('Product deleted.', 'success');
+    closeDeleteModal();
+  }
+
+  // MESSAGES
+  async function loadMessages() {
+    const container = document.getElementById('messages-list');
+    container.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
+    const messages = await API.get('/contact');
+    if (!messages || messages.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <h3>No messages yet</h3>
+          <p>Contact form submissions will appear here.</p>
+        </div>`;
+      return;
+    }
+    container.innerHTML = '';
+    messages.forEach(m => {
+      const el = document.createElement('div');
+      el.style.cssText = 'background:var(--white);border-radius:var(--radius-lg);padding:24px;margin-bottom:16px;border-left:3px solid var(--green)';
+      el.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <div>
+            <strong>${m.name}</strong>
+            <span style="color:var(--gray);font-size:.85rem;margin-left:8px">&lt;${m.email}&gt;</span>
+          </div>
+          <span style="font-size:.75rem;color:var(--gray)">${m.createdAt ? new Date(m.createdAt).toLocaleDateString('en-KZ') : 'Recent'}</span>
+        </div>
+        <p style="color:var(--dark);line-height:1.7">${m.message}</p>
+        <div style="margin-top:12px">
+          <a href="mailto:${m.email}" class="btn btn-outline" style="padding:8px 16px;font-size:.78rem">Reply via Email</a>
+        </div>
+      `;
+      container.appendChild(el);
+    });
+  }
+
+  // CATEGORIES
+  function loadCategories() {
+    const cats = [
+      { name: 'Sofas', count: adminProducts.filter(p => p.category === 'Sofas').length, icon: '🛋️' },
+      { name: 'Armchairs', count: adminProducts.filter(p => p.category === 'Armchairs').length, icon: '🪑' },
+      { name: 'Chairs', count: adminProducts.filter(p => p.category === 'Chairs').length, icon: '💺' },
+      { name: 'Tables', count: adminProducts.filter(p => p.category === 'Tables').length, icon: '🪞' },
+      { name: 'Curtains', count: adminProducts.filter(p => p.category === 'Curtains').length, icon: '🪟' },
+      { name: 'Pillows', count: adminProducts.filter(p => p.category === 'Pillows').length, icon: '🛏️' },
+    ];
+    const grid = document.getElementById('cats-grid');
+    grid.innerHTML = cats.map(c => `
+      <div style="background:var(--white);padding:24px;border-radius:var(--radius-lg);text-align:center;box-shadow:var(--shadow-sm)">
+        <div style="font-size:2rem;margin-bottom:12px">${c.icon}</div>
+        <h3 style="font-family:var(--font-display);font-size:1.2rem;margin-bottom:6px">${c.name}</h3>
+        <p style="color:var(--gray);font-size:.85rem">${c.count} product${c.count !== 1 ? 's' : ''}</p>
+        <button class="btn btn-outline" style="margin-top:12px;padding:6px 14px;font-size:.75rem"
+                onclick="document.getElementById('adminCatFilter').value='${c.name}';showTab('products');filterAdminProducts()">
+          View All
+        </button>
+      </div>
+    `).join('');
+  }
+
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) {
+        overlay.classList.remove('open');
+        deleteTargetId = null;
+      }
+    });
+  });
+
+  loadAdminProducts();
+</script>
+</body>
+</html>
